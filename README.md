@@ -25,16 +25,7 @@
 - **بک‌اند:** Python و Django
 - **پایگاه داده:** MySQL (با mysqlclient)
 - **رابط کاربری:** HTML و کتابخانه mdui نسخه ۲ (طراحی Material Design 3)
-- **فونت:** وزیرمتن
 
-## اجرای پروژه
-```
-python -m venv venv
-venv\Scripts\activate
-pip install django mysqlclient
-python manage.py migrate
-python manage.py runserver
-```
 
 ## توسعه‌های آینده
 در نسخه‌های بعدی می‌توان قابلیت پیشنهاد هوشمند کاربران بر اساس مهارت‌ها و نیازهای آموزشی آن‌ها را به سامانه اضافه کرد.
