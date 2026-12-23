@@ -1,0 +1,4 @@
+<div class="field">
+  <input id="id_{{ name }}" name="{{ name }}" type="{{ type|default:'text' }}" placeholder=" " value="{{ value }}"{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if dir %} dir="{{ dir }}"{% endif %} required>
+  <label for="id_{{ name }}">{{ label }}</label>
+</div>

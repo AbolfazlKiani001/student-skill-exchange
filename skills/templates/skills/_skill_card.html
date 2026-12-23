@@ -1,0 +1,18 @@
+<article class="card skill-card">
+  <a class="skill-media" href="{% url 'skill_detail' skill.id %}" tabindex="-1" aria-hidden="true">
+    {% if skill.image %}
+      <img src="{{ skill.image.url }}" alt="" loading="lazy">
+    {% else %}
+      <div class="skill-placeholder">{% include 'skills/_pattern.html' %}<span style="position:relative">{{ skill.name|slice:":1"|upper }}</span></div>
+    {% endif %}
+    <span class="badge">{{ skill.category }}</span>
+  </a>
+  <div class="skill-body">
+    <h3><a href="{% url 'skill_detail' skill.id %}">{{ skill.name }}</a></h3>
+    <p>{{ skill.description }}</p>
+  </div>
+  <div class="skill-foot">
+    {% include 'skills/_like_button.html' with skill_id=skill.id count=skill.like_count liked=skill.liked %}
+    <a class="link-arrow" href="{% url 'skill_detail' skill.id %}">مشاهده جزئیات {% include 'skills/_icon.html' with name='arrow' %}</a>
+  </div>
+</article>

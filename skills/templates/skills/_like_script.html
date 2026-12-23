@@ -1,0 +1,89 @@
+<style>
+  .like-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 40px; padding: 0 12px; margin: 0;
+    border: none; border-radius: 20px; background: transparent;
+    color: rgb(var(--mdui-color-on-surface-variant));
+    font: inherit; font-size: .95rem; cursor: pointer;
+    transition: background .15s ease;
+  }
+  .like-btn:hover { background: rgba(var(--mdui-color-on-surface), .08); }
+  .like-btn .like-heart { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; transition: transform .15s ease; }
+  .like-btn.liked { color: #e53935; }
+  .like-btn.liked .like-heart { fill: currentColor; transform: scale(1.1); }
+  .like-btn.busy { opacity: .6; pointer-events: none; }
+
+  .like-toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 9999;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px; border-radius: 28px;
+    background: rgb(var(--mdui-color-inverse-surface));
+    color: rgb(var(--mdui-color-inverse-on-surface));
+    box-shadow: 0 4px 16px rgba(0,0,0,.25);
+    font-size: .95rem; direction: rtl; white-space: nowrap;
+    opacity: 0; transform: translate(-50%, 12px);
+    transition: opacity .2s ease, transform .2s ease; pointer-events: none;
+  }
+  .like-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .like-toast svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; flex-shrink: 0; }
+</style>
+<script>
+  (function () {
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+    var HEART = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+    var toast = null, toastTimer = null;
+
+    function showLoginToast() {
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.className = 'like-toast';
+        toast.setAttribute('role', 'status');
+        toast.innerHTML = HEART + '<span>وارد حساب شوید</span>';
+        document.body.appendChild(toast);
+      }
+      void toast.offsetWidth;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2500);
+    }
+
+    document.addEventListener('click', function (event) {
+      var btn = event.target.closest('.like-btn');
+      if (!btn || btn.dataset.busy === '1') return;
+
+      btn.dataset.busy = '1';
+      btn.classList.add('busy');
+
+      fetch(btn.dataset.url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': csrfToken,
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        },
+        credentials: 'same-origin'
+      })
+        .then(function (response) {
+          if (response.status === 403) { showLoginToast(); return null; } // لاگین نیست
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          if (!data) return;
+          document.querySelectorAll('.like-btn').forEach(function (other) {
+            if (other.dataset.url !== btn.dataset.url) return;
+            other.classList.toggle('liked', data.liked);
+            other.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
+            other.querySelector('.like-count').textContent = data.like_count;
+          });
+        })
+        .catch(function () { /* خطای شبکه: بدون تغییر */ })
+        .finally(function () {
+          btn.dataset.busy = '0';
+          btn.classList.remove('busy');
+        });
+    });
+  })();
+</script>

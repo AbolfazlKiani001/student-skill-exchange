@@ -1,0 +1,52 @@
+
+{% extends 'skills/base.html' %}
+
+{% block title %}سبد یادگیری{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+    <span class="eyebrow">یادگیری متقابل</span>
+    <h1>سبد یادگیری من</h1>
+    <p class="lead">مهارت‌هایی که برای یادگیری انتخاب کرده‌اید.</p>
+</section>
+
+<div class="section-head">
+    <h2>مهارت‌های انتخاب‌شده</h2>
+    <span class="badge">{{ carts|length }} مهارت</span>
+</div>
+
+{% if carts %}
+    <div class="grid">
+        {% for item in carts %}
+            <div class="card pad interaction-card">
+                <span class="badge">{{ item.skill.category }}</span>
+
+                <h3>{{ item.skill.name }}</h3>
+
+                <p class="muted">
+                    {{ item.skill.description|truncatewords:20 }}
+                </p>
+
+                <small class="muted">
+                    تاریخ افزودن: {{ item.created_at|date:"Y/m/d" }}
+                </small>
+
+                <a class="btn btn--tonal"
+                   href="{% url 'skill_detail' item.skill.id %}">
+                    مشاهده مهارت
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card empty">
+        <h3>سبد یادگیری شما خالی است!</h3>
+        <p class="muted">هنوز مهارتی برای یادگیری انتخاب نکرده‌اید.</p>
+        <a href="{% url 'skill_list' %}" class="btn btn--filled">
+            مشاهده مهارت‌ها
+        </a>
+    </div>
+{% endif %}
+
+{% endblock %}

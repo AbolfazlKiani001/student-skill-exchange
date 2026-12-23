@@ -1,0 +1,52 @@
+
+{% extends 'skills/base.html' %}
+
+{% block title %}مهارت‌های پسندیده‌شده{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+    <span class="eyebrow">علاقه‌مندی‌ها</span>
+    <h1>مهارت‌های لایک‌شده</h1>
+    <p class="lead">مهارت‌هایی که مورد پسند شما قرار گرفته‌اند.</p>
+</section>
+
+<div class="section-head">
+    <h2>فهرست علاقه‌مندی‌ها</h2>
+    <span class="badge">{{ likes|length }} مهارت</span>
+</div>
+
+{% if likes %}
+    <div class="grid">
+        {% for item in likes %}
+            <div class="card pad interaction-card">
+                <span class="badge">♥ پسندیده‌شده</span>
+
+                <h3>{{ item.skill.name }}</h3>
+
+                <p class="muted">
+                    {{ item.skill.description|truncatewords:20 }}
+                </p>
+
+                <small class="muted">
+                    تاریخ لایک: {{ item.created_at|date:"Y/m/d" }}
+                </small>
+
+                <a class="btn btn--tonal"
+                   href="{% url 'skill_detail' item.skill.id %}">
+                    مشاهده مهارت
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card empty">
+        <h3>هنوز مهارتی را لایک نکرده‌اید.</h3>
+        <p class="muted">از کاتالوگ مهارت‌ها دیدن کنید.</p>
+        <a href="{% url 'skill_list' %}" class="btn btn--filled">
+            مشاهده مهارت‌ها
+        </a>
+    </div>
+{% endif %}
+
+{% endblock %}

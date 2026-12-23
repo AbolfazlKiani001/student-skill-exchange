@@ -1,0 +1,9 @@
+{% if skills %}
+  <div class="grid">
+    {% for skill in skills %}
+      {% include 'skills/_skill_card.html' %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">نتیجه‌ای برای «{{ query }}» پیدا نشد.</div>
+{% endif %}

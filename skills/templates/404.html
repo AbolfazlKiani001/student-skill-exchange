@@ -1,0 +1,10 @@
+{% extends 'skills/base.html' %}
+{% block title %}صفحه پیدا نشد{% endblock %}
+{% block content %}
+<div class="card notfound">
+  <div class="code">۴۰۴</div>
+  <h1 style="font-size:1.4rem;margin-top:8px">صفحه‌ای که دنبالش بودید پیدا نشد</h1>
+  <p class="muted" style="margin:8px auto 22px;max-width:420px">ممکن است آدرس اشتباه باشد یا صفحه حذف شده باشد.</p>
+  <a class="btn btn--filled" href="{% url 'skill_list' %}">بازگشت به کاتالوگ</a>
+</div>
+{% endblock %}

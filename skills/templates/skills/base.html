@@ -1,0 +1,112 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="mdui-theme-auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="description" content="سامانه تبادل مهارت دانشجویان؛ مهارت‌ها را ببینید، لایک کنید و با دانشجوهای دیگر یاد بگیرید و یاد بدهید.">
+  <title>{% block title %}تبادل مهارت دانشجویان{% endblock %} | تبادل مهارت دانشجویان</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='9' y='9' width='22' height='22' rx='3' fill='%230f766e'/%3E%3Crect x='9' y='9' width='22' height='22' rx='3' transform='rotate(45 20 20)' fill='%230f766e' fill-opacity='.62'/%3E%3Ccircle cx='20' cy='20' r='4.5' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'skills/vendor/mdui.css' %}">
+  <link rel="stylesheet" href="{% static 'skills/css/site.css' %}">
+  <script src="{% static 'skills/vendor/mdui.global.js' %}"></script>
+  <script>try { mdui.setColorScheme('#0f766e'); } catch (e) {}</script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% with url_name=request.resolver_match.url_name %}
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{% url 'skill_list' %}" aria-label="تبادل مهارت دانشجویان">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="9" y="9" width="22" height="22" rx="3" fill="rgb(var(--mdui-color-primary))"/>
+          <rect x="9" y="9" width="22" height="22" rx="3" transform="rotate(45 20 20)" fill="rgb(var(--mdui-color-primary))" fill-opacity=".62"/>
+          <circle cx="20" cy="20" r="4.5" fill="rgb(var(--mdui-color-surface))"/>
+        </svg>
+        <span class="brand-text"><b>تبادل مهارت</b><small>دانشجویان</small></span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="منو" aria-controls="header-panel" aria-expanded="false">
+        {% include 'skills/_icon.html' with name='menu' %}
+      </button>
+
+      <div class="header-panel" id="header-panel">
+        <nav class="nav" aria-label="منوی اصلی">
+          <a class="nav-link{% if url_name == 'skill_list' or url_name == 'skill_detail' %} active{% endif %}" href="{% url 'skill_list' %}">کاتالوگ</a>
+          <a class="nav-link{% if url_name == 'about' %} active{% endif %}" href="{% url 'about' %}">درباره ما</a>
+          <a class="nav-link{% if url_name == 'contact' %} active{% endif %}" href="{% url 'contact' %}">تماس با ما</a>
+        </nav>
+
+        <div class="header-actions">
+          {% if user.is_authenticated %}
+            <a class="user-chip{% if url_name == 'profile' %} active{% endif %}" href="{% url 'profile' %}">
+              {% include 'skills/_avatar.html' with image=user.profile.image name=user.username size='sm' %}
+              <span>{{ user.first_name|default:user.username }}</span>
+            </a>
+            <form class="logout-form" method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn--text">خروج</button>
+            </form>
+          {% else %}
+            <a class="btn btn--text" href="{% url 'login' %}">ورود</a>
+            <a class="btn btn--filled" href="{% url 'register' %}">ثبت‌نام</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+  {% endwith %}
+
+  {% if messages %}
+    <div class="wrap messages">
+      {% for message in messages %}
+        <div class="alert alert--{{ message.tags }}" role="status">
+          {% if message.tags == 'error' %}{% include 'skills/_icon.html' with name='alert' %}{% else %}{% include 'skills/_icon.html' with name='check' %}{% endif %}
+          <span class="alert-text">{{ message }}</span>
+          <button type="button" class="alert-close" aria-label="بستن">{% include 'skills/_icon.html' with name='close' %}</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="main">
+    <div class="wrap">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="{% url 'skill_list' %}">
+            <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+              <rect x="9" y="9" width="22" height="22" rx="3" fill="rgb(var(--mdui-color-primary))"/>
+              <rect x="9" y="9" width="22" height="22" rx="3" transform="rotate(45 20 20)" fill="rgb(var(--mdui-color-primary))" fill-opacity=".62"/>
+              <circle cx="20" cy="20" r="4.5" fill="rgb(var(--mdui-color-surface-container-low))"/>
+            </svg>
+            <span class="brand-text"><b>تبادل مهارت</b><small>دانشجویان</small></span>
+          </a>
+          <p>بستری برای یادگیری متقابل؛ هر دانشجو چیزی بلد است که دیگری می‌خواهد یاد بگیرد.</p>
+        </div>
+        <nav class="footer-links" aria-label="پیوندهای پایین صفحه">
+          <a href="{% url 'skill_list' %}">کاتالوگ مهارت‌ها</a>
+          <a href="{% url 'about' %}">درباره ما</a>
+          <a href="{% url 'contact' %}">تماس با ما</a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'profile' %}">پروفایل من</a>
+          {% else %}
+            <a href="{% url 'login' %}">ورود</a>
+            <a href="{% url 'register' %}">ثبت‌نام</a>
+          {% endif %}
+        </nav>
+      </div>
+      <div class="copyright">© {% now "Y" %} سامانه تبادل مهارت دانشجویان — پروژه درس برنامه‌نویسی تحت وب</div>
+    </div>
+  </footer>
+
+  <script src="{% static 'skills/js/site.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

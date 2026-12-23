@@ -1,43 +1,113 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ skill.name }} | تبادل مهارت دانشجویان</title>
-  <link rel="stylesheet" href="https://unpkg.com/mdui@2/mdui.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-  <script src="https://unpkg.com/mdui@2/mdui.global.js"></script>
-  <style>
-    body { font-family: "Vazirmatn", Tahoma, sans-serif; margin: 0; background: rgb(var(--mdui-color-surface-container-low)); line-height: 1.9; }
-    .container { max-width: 720px; margin: 24px auto; padding: 0 16px 40px; }
-    mdui-card { display: block; width: 100%; padding: 24px; box-sizing: border-box; margin-bottom: 16px; }
-    h1 { margin: 0 0 8px; font-size: 1.6rem; }
-    h2 { margin: 16px 0 4px; font-size: 1rem; }
-    p { margin: 0; color: rgb(var(--mdui-color-on-surface-variant)); }
-  </style>
-</head>
-<body>
-  <mdui-top-app-bar>
-    <mdui-top-app-bar-title>تبادل مهارت</mdui-top-app-bar-title>
-    <div style="flex-grow:1"></div>
-    <mdui-button variant="text" href="{% url 'skill_list' %}">کاتالوگ</mdui-button>
-    <mdui-button variant="text" href="{% url 'about' %}">درباره ما</mdui-button>
-    <mdui-button variant="text" href="{% url 'contact' %}">تماس با ما</mdui-button>
-  </mdui-top-app-bar>
 
-  <div class="container">
-    <mdui-card variant="elevated">
-      <h1>{{ skill.name }}</h1>
-      <mdui-chip>{{ skill.category }}</mdui-chip>
+{% extends 'skills/base.html' %}
+{% block title %}{{ skill.name }}{% endblock %}
 
-      <h2>توضیحات</h2>
-      <p>{{ skill.description }}</p>
+{% block content %}
+<nav class="breadcrumb" aria-label="مسیر صفحه">
+    <a href="{% url 'skill_list' %}">کاتالوگ</a>
+    {% include 'skills/_icon.html' with name='chevron' %}
+    <span>{{ skill.name }}</span>
+</nav>
 
-      <h2>تاریخ ثبت</h2>
-      <p>{{ skill.created_at|date:"Y/m/d H:i" }}</p>
-    </mdui-card>
+<div class="detail-grid">
+    <div class="detail-media">
+        {% if skill.image %}
+            <img src="{{ skill.image.url }}" alt="{{ skill.name }}">
+        {% else %}
+            <div class="skill-placeholder">
+                {% include 'skills/_pattern.html' %}
+                <span style="position:relative">{{ skill.name|slice:":1"|upper }}</span>
+            </div>
+        {% endif %}
+    </div>
 
-    <mdui-button variant="outlined" href="{% url 'skill_list' %}">بازگشت به کاتالوگ</mdui-button>
-  </div>
-</body>
-</html>
+    <div class="card pad detail-info">
+        <span class="badge">{{ skill.category }}</span>
+        <h1>{{ skill.name }}</h1>
+
+        <div class="meta-row">
+            {% include 'skills/_like_button.html' with skill_id=skill.id count=skill.like_count liked=liked %}
+            <span class="meta">
+                {% include 'skills/_icon.html' with name='calendar' %}
+                تاریخ ثبت: {{ skill.created_at|date:"Y/m/d" }}
+            </span>
+        </div>
+
+        <hr class="divider">
+
+        <h2>توضیحات</h2>
+        <div class="desc">{{ skill.description|linebreaks }}</div>
+
+        <hr class="divider">
+
+        <h2>سبد یادگیری</h2>
+
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'add_cart' skill.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--filled">
+                    افزودن به سبد یادگیری
+                </button>
+            </form>
+        {% else %}
+            <p>برای افزودن مهارت به سبد یادگیری وارد حساب شوید.</p>
+        {% endif %}
+
+        <hr class="divider">
+
+        <h2>ثبت نظر درباره این مهارت</h2>
+
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'add_comment' skill.id %}">
+                {% csrf_token %}
+                <textarea
+                    name="text"
+                    placeholder="نظر خود را بنویسید..."
+                    required
+                ></textarea>
+                <button type="submit" class="btn btn--filled">
+                    ثبت نظر
+                </button>
+            </form>
+        {% else %}
+            <p>برای ثبت نظر ابتدا وارد حساب کاربری شوید.</p>
+        {% endif %}
+
+        <hr class="divider">
+
+        <h2>نظرات این مهارت ({{ comments|length }})</h2>
+
+        {% for comment in comments %}
+            <div class="card pad interaction-card">
+                <h3>{{ comment.user.username }}</h3>
+                <p>{{ comment.text|linebreaksbr }}</p>
+                <small class="muted">
+                    {{ comment.created_at|date:"Y/m/d H:i" }}
+                </small>
+            </div>
+        {% empty %}
+            <p class="muted">هنوز نظری برای این مهارت ثبت نشده است.</p>
+        {% endfor %}
+
+        <hr class="divider">
+
+        <p>
+            <a href="{% url 'cart_list' %}">مشاهده سبد یادگیری</a>
+        </p>
+
+        <p>
+            <a href="{% url 'like_list' %}">مشاهده مهارت‌های لایک‌شده</a>
+        </p>
+
+        <p>
+            <a href="{% url 'comment_list' %}">مشاهده همه نظرات</a>
+        </p>
+
+        <div class="detail-actions">
+            <a class="btn btn--tonal" href="{% url 'skill_list' %}">
+                بازگشت به کاتالوگ
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

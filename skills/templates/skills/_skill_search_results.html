@@ -1,0 +1,21 @@
+{% if skills %}
+  <div class="grid">
+    {% for skill in skills %}
+      {% include 'skills/_skill_card.html' with skill=skill %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty">
+    <div class="empty-icon">{% include 'skills/_icon.html' with name='grid' %}</div>
+    {% if query %}
+      <h3>نتیجه‌ای پیدا نشد</h3>
+      <p class="muted">برای «{{ query }}» مهارتی پیدا نکردیم. عبارت دیگری را امتحان کنید.</p>
+    {% else %}
+      <h3>هنوز مهارتی ثبت نشده است</h3>
+      <p class="muted">به‌محض اینکه مهارتی اضافه شود، اینجا نمایش داده می‌شود.</p>
+      {% if user.is_staff %}
+        <a class="btn btn--filled" href="/admin/skills/skill/add/">افزودن مهارت از پنل مدیریت</a>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endif %}

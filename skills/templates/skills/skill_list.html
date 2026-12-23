@@ -1,55 +1,55 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>کاتالوگ مهارت‌ها | تبادل مهارت دانشجویان</title>
-  <link rel="stylesheet" href="https://unpkg.com/mdui@2/mdui.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-  <script src="https://unpkg.com/mdui@2/mdui.global.js"></script>
-  <style>
-    body { font-family: "Vazirmatn", Tahoma, sans-serif; margin: 0; background: rgb(var(--mdui-color-surface-container-low)); line-height: 1.9; }
-    .container { max-width: 1000px; margin: 24px auto; padding: 0 16px 40px; }
-    h1 { margin: 0 0 4px; font-size: 1.6rem; }
-    p.sub { margin: 0 0 20px; color: rgb(var(--mdui-color-on-surface-variant)); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-    mdui-card { display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; }
-    mdui-card h2 { margin: 0 0 8px; font-size: 1.15rem; }
-    mdui-card p { margin: 0 0 12px; color: rgb(var(--mdui-color-on-surface-variant)); flex-grow: 1; }
-    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .empty { text-align: center; padding: 40px 0; color: rgb(var(--mdui-color-on-surface-variant)); }
-  </style>
-</head>
-<body>
-  <mdui-top-app-bar>
-    <mdui-top-app-bar-title>تبادل مهارت</mdui-top-app-bar-title>
-    <div style="flex-grow:1"></div>
-    <mdui-button variant="text" href="{% url 'about' %}">درباره ما</mdui-button>
-    <mdui-button variant="text" href="{% url 'contact' %}">تماس با ما</mdui-button>
-    <mdui-button variant="text" href="{% url 'login' %}">ورود</mdui-button>
-    <mdui-button variant="text" href="{% url 'register' %}">ثبت‌نام</mdui-button>
-  </mdui-top-app-bar>
+{% extends 'skills/base.html' %}
+{% block title %}کاتالوگ مهارت‌ها{% endblock %}
 
-  <div class="container">
-    <h1>کاتالوگ مهارت‌ها</h1>
-    <p class="sub">مهارت‌های ثبت‌شده در سامانه را ببینید و برای جزئیات روی هر کدام بزنید.</p>
+{% block content %}
+<section class="hero">
+  {% include 'skills/_pattern.html' %}
+  <p class="eyebrow">{% if user.is_authenticated %}سلام {{ user.first_name|default:user.username }}، خوش آمدید{% else %}سامانه تبادل مهارت دانشجویان{% endif %}</p>
+  <h1>کاتالوگ مهارت‌ها</h1>
+  <p class="lead">مهارت‌های ثبت‌شده در سامانه را مرور کنید، مهارت‌های موردعلاقه‌تان را لایک کنید و برای دیدن جزئیات روی هر کدام بزنید.</p>
 
-    {% if skills %}
-      <div class="grid">
-        {% for skill in skills %}
-          <mdui-card variant="elevated">
-            <h2>{{ skill.name }}</h2>
-            <p>{{ skill.description|truncatechars:120 }}</p>
-            <div class="card-footer">
-              <mdui-chip>{{ skill.category }}</mdui-chip>
-              <mdui-button variant="tonal" href="{% url 'skill_detail' skill.id %}">مشاهده جزئیات</mdui-button>
-            </div>
-          </mdui-card>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="empty">هنوز مهارتی ثبت نشده است.</div>
+  <div class="stats">
+    <div class="stat">{% include 'skills/_icon.html' with name='grid' %}<div><b>{{ skills_count }}</b><br><span>مهارت ثبت‌شده</span></div></div>
+    <div class="stat">{% include 'skills/_icon.html' with name='tag' %}<div><b>{{ categories_count }}</b><br><span>دسته‌بندی</span></div></div>
+    {% if user.is_authenticated %}
+      <div class="stat">{% include 'skills/_icon.html' with name='heart' %}<div><b>{{ my_likes_count }}</b><br><span>مهارت موردعلاقه شما</span></div></div>
     {% endif %}
   </div>
-</body>
-</html>
+
+  {% if not user.is_authenticated %}
+    <div class="chips">
+      <a class="btn btn--filled" href="{% url 'register' %}">ثبت‌نام رایگان</a>
+      <a class="btn btn--tonal" href="{% url 'login' %}">ورود</a>
+    </div>
+  {% endif %}
+</section>
+
+<div class="section-head">
+  <h2>همه‌ی مهارت‌ها</h2>
+  <span class="muted" id="skill-results-count">{{ skills_count }} مورد</span>
+</div>
+
+<div class="live-search" data-search-url="{% url 'skill_search' %}">
+  <label class="live-search__label" for="skill-search-input">جستجوی زنده مهارت‌ها</label>
+  <div class="live-search__control">
+    <span class="live-search__icon" aria-hidden="true">⌕</span>
+    <input
+      id="skill-search-input"
+      class="live-search__input"
+      type="search"
+      name="q"
+      placeholder="نام مهارت، توضیحات یا دسته‌بندی را بنویسید..."
+      autocomplete="off"
+      aria-controls="skill-search-results"
+      aria-describedby="skill-search-help"
+    >
+    <button class="live-search__clear" type="button" aria-label="پاک کردن جستجو" hidden>×</button>
+  </div>
+  <p class="live-search__help" id="skill-search-help">با تایپ کردن، نتایج بدون بارگذاری مجدد صفحه نمایش داده می‌شوند.</p>
+  <p class="live-search__status" id="skill-search-status" role="status" aria-live="polite"></p>
+</div>
+
+<div id="skill-search-results" aria-live="polite">
+  {% include 'skills/_skill_search_results.html' with skills=skills %}
+</div>
+{% endblock %}
