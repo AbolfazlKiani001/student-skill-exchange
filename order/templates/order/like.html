@@ -36,6 +36,13 @@
                    href="{% url 'skill_detail' item.skill.id %}">
                     مشاهده مهارت
                 </a>
+
+                <form method="post" action="{% url 'remove_like' item.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn--tonal">
+                        حذف از علاقه‌مندی‌ها
+                    </button>
+                </form>
             </div>
         {% endfor %}
     </div>

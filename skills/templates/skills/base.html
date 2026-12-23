@@ -1,30 +1,145 @@
-{% load static %}<!DOCTYPE html>
-<html lang="fa" dir="rtl" class="mdui-theme-auto">
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"
+      class="{% if user_preferences and user_preferences.theme == 'dark' %}mdui-theme-dark{% elif user_preferences and user_preferences.theme == 'light' %}mdui-theme-light{% elif not user_preferences and site_settings.theme == 'dark' %}mdui-theme-dark{% elif not user_preferences and site_settings.theme == 'light' %}mdui-theme-light{% else %}mdui-theme-auto{% endif %}"
+      data-theme-choice="{{ user_preferences.theme|default:site_settings.theme|default:'system' }}"
+      data-font-size="{{ user_preferences.font_size|default:'normal' }}"
+      data-font-family="{{ active_font|default:'vazirmatn' }}">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token }}">
-  <meta name="description" content="سامانه تبادل مهارت دانشجویان؛ مهارت‌ها را ببینید، لایک کنید و با دانشجوهای دیگر یاد بگیرید و یاد بدهید.">
-  <title>{% block title %}تبادل مهارت دانشجویان{% endblock %} | تبادل مهارت دانشجویان</title>
+  <meta name="description" content="{{ site_settings.tagline|default:'سامانه تبادل مهارت دانشجویان' }}">
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='9' y='9' width='22' height='22' rx='3' fill='%230f766e'/%3E%3Crect x='9' y='9' width='22' height='22' rx='3' transform='rotate(45 20 20)' fill='%230f766e' fill-opacity='.62'/%3E%3Ccircle cx='20' cy='20' r='4.5' fill='white'/%3E%3C/svg%3E">
+  <title>{% block title %}{{ site_settings.site_name|default:'تبادل مهارت دانشجویان' }}{% endblock %} | {{ site_settings.site_name|default:'تبادل مهارت دانشجویان' }}</title>
+
+  {% if site_settings.favicon %}
+    <link rel="icon" href="{{ site_settings.favicon.url }}">
+  {% else %}
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='9' y='9' width='22' height='22' rx='3' fill='%230f766e'/%3E%3C/svg%3E">
+  {% endif %}
+
+  <!-- فونت‌های فارسی -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@v5.0.1/dist/font-face.css" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/samim-font@v4.0.5/dist/font-face.css" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/estedad-font@v6.0.0/dist/font-face.css" rel="stylesheet">
+
   <link rel="stylesheet" href="{% static 'skills/vendor/mdui.css' %}">
   <link rel="stylesheet" href="{% static 'skills/css/site.css' %}">
+
+  <style>
+    html[data-font-size="small"] {
+      font-size: 14px;
+    }
+
+    html[data-font-size="normal"] {
+      font-size: 16px;
+    }
+
+    html[data-font-size="large"] {
+      font-size: 18px;
+    }
+
+    html[data-font-family="vazirmatn"],
+    html[data-font-family="vazirmatn"] body {
+      font-family: "Vazirmatn", sans-serif !important;
+    }
+
+    html[data-font-family="shabnam"],
+    html[data-font-family="shabnam"] body {
+      font-family: "Shabnam", sans-serif !important;
+    }
+
+    html[data-font-family="sahel"],
+    html[data-font-family="sahel"] body {
+      font-family: "Sahel", sans-serif !important;
+    }
+
+    html[data-font-family="samim"],
+    html[data-font-family="samim"] body {
+      font-family: "Samim", sans-serif !important;
+    }
+
+    html[data-font-family="estedad"],
+    html[data-font-family="estedad"] body {
+      font-family: "Estedad", sans-serif !important;
+    }
+
+    html[data-font-family="system"],
+    html[data-font-family="system"] body {
+      font-family: system-ui, sans-serif !important;
+    }
+
+    html[data-font-family] body,
+    html[data-font-family] body *:not(svg):not(path) {
+      font-family: inherit;
+    }
+
+    html[data-font-family="vazirmatn"] body,
+    html[data-font-family="shabnam"] body,
+    html[data-font-family="sahel"] body,
+    html[data-font-family="samim"] body,
+    html[data-font-family="estedad"] body,
+    html[data-font-family="system"] body {
+      font-family: inherit;
+    }
+  </style>
+
   <script src="{% static 'skills/vendor/mdui.global.js' %}"></script>
-  <script>try { mdui.setColorScheme('#0f766e'); } catch (e) {}</script>
+
+  <script>
+    (function () {
+      var color = '{{ user_preferences.primary_color|default:site_settings.primary_color|default:"#0f766e" }}';
+
+      if (!/^#[0-9A-Fa-f]{6}$/.test(color)) {
+        color = '#0f766e';
+      }
+
+      try {
+        if (window.mdui && typeof mdui.setColorScheme === 'function') {
+          mdui.setColorScheme(color);
+        }
+      } catch (error) {
+        console.error('Color scheme error:', error);
+      }
+    })();
+  </script>
+
   {% block extra_head %}{% endblock %}
 </head>
+
 <body>
   {% with url_name=request.resolver_match.url_name %}
+
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{% url 'skill_list' %}" aria-label="تبادل مهارت دانشجویان">
-        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect x="9" y="9" width="22" height="22" rx="3" fill="rgb(var(--mdui-color-primary))"/>
-          <rect x="9" y="9" width="22" height="22" rx="3" transform="rotate(45 20 20)" fill="rgb(var(--mdui-color-primary))" fill-opacity=".62"/>
-          <circle cx="20" cy="20" r="4.5" fill="rgb(var(--mdui-color-surface))"/>
-        </svg>
-        <span class="brand-text"><b>تبادل مهارت</b><small>دانشجویان</small></span>
+
+      <a class="brand" href="{% url 'skill_list' %}" aria-label="{{ site_settings.site_name }}">
+        {% if site_settings.logo %}
+          <img class="brand-mark" src="{{ site_settings.logo.url }}" alt="لوگو">
+        {% else %}
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="9" y="9" width="22" height="22" rx="3" fill="rgb(var(--mdui-color-primary))"/>
+            <rect x="9" y="9" width="22" height="22" rx="3" transform="rotate(45 20 20)" fill="rgb(var(--mdui-color-primary))" fill-opacity=".62"/>
+            <circle cx="20" cy="20" r="4.5" fill="rgb(var(--mdui-color-surface))"/>
+          </svg>
+        {% endif %}
+
+        <span class="brand-text">
+          <b>{{ site_settings.site_name|default:'تبادل مهارت' }}</b>
+          <small>{{ site_settings.tagline|default:'دانشجویان' }}</small>
+        </span>
       </a>
 
       <button class="nav-toggle" type="button" aria-label="منو" aria-controls="header-panel" aria-expanded="false">
@@ -32,6 +147,7 @@
       </button>
 
       <div class="header-panel" id="header-panel">
+
         <nav class="nav" aria-label="منوی اصلی">
           <a class="nav-link{% if url_name == 'skill_list' or url_name == 'skill_detail' %} active{% endif %}" href="{% url 'skill_list' %}">کاتالوگ</a>
           <a class="nav-link{% if url_name == 'about' %} active{% endif %}" href="{% url 'about' %}">درباره ما</a>
@@ -40,31 +156,53 @@
 
         <div class="header-actions">
           {% if user.is_authenticated %}
+
             <a class="user-chip{% if url_name == 'profile' %} active{% endif %}" href="{% url 'profile' %}">
-              {% include 'skills/_avatar.html' with image=user.profile.image name=user.username size='sm' %}
+              {% if user.profile.image %}
+                <img class="avatar avatar--sm" src="{{ user.profile.image.url }}" alt="">
+              {% else %}
+                <span class="avatar avatar--sm">{{ user.username|slice:":1"|upper }}</span>
+              {% endif %}
+
               <span>{{ user.first_name|default:user.username }}</span>
             </a>
+
             <form class="logout-form" method="post" action="{% url 'logout' %}">
               {% csrf_token %}
               <button type="submit" class="btn btn--text">خروج</button>
             </form>
+
           {% else %}
+
             <a class="btn btn--text" href="{% url 'login' %}">ورود</a>
             <a class="btn btn--filled" href="{% url 'register' %}">ثبت‌نام</a>
+
           {% endif %}
         </div>
+
       </div>
     </div>
   </header>
+
   {% endwith %}
 
   {% if messages %}
     <div class="wrap messages">
       {% for message in messages %}
         <div class="alert alert--{{ message.tags }}" role="status">
-          {% if message.tags == 'error' %}{% include 'skills/_icon.html' with name='alert' %}{% else %}{% include 'skills/_icon.html' with name='check' %}{% endif %}
+
+          {% if message.tags == 'error' %}
+            {% include 'skills/_icon.html' with name='alert' %}
+          {% else %}
+            {% include 'skills/_icon.html' with name='check' %}
+          {% endif %}
+
           <span class="alert-text">{{ message }}</span>
-          <button type="button" class="alert-close" aria-label="بستن">{% include 'skills/_icon.html' with name='close' %}</button>
+
+          <button type="button" class="alert-close" aria-label="بستن">
+            {% include 'skills/_icon.html' with name='close' %}
+          </button>
+
         </div>
       {% endfor %}
     </div>
@@ -78,22 +216,27 @@
 
   <footer class="site-footer">
     <div class="wrap">
+
       <div class="footer-inner">
+
         <div class="footer-brand">
           <a class="brand" href="{% url 'skill_list' %}">
-            <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-              <rect x="9" y="9" width="22" height="22" rx="3" fill="rgb(var(--mdui-color-primary))"/>
-              <rect x="9" y="9" width="22" height="22" rx="3" transform="rotate(45 20 20)" fill="rgb(var(--mdui-color-primary))" fill-opacity=".62"/>
-              <circle cx="20" cy="20" r="4.5" fill="rgb(var(--mdui-color-surface-container-low))"/>
-            </svg>
-            <span class="brand-text"><b>تبادل مهارت</b><small>دانشجویان</small></span>
+            <span class="brand-text">
+              <b>{{ site_settings.site_name|default:'تبادل مهارت' }}</b>
+              <small>{{ site_settings.tagline|default:'دانشجویان' }}</small>
+            </span>
           </a>
-          <p>بستری برای یادگیری متقابل؛ هر دانشجو چیزی بلد است که دیگری می‌خواهد یاد بگیرد.</p>
+
+          <p>
+            بستری برای یادگیری متقابل؛ هر دانشجو چیزی بلد است که دیگری می‌خواهد یاد بگیرد.
+          </p>
         </div>
+
         <nav class="footer-links" aria-label="پیوندهای پایین صفحه">
           <a href="{% url 'skill_list' %}">کاتالوگ مهارت‌ها</a>
           <a href="{% url 'about' %}">درباره ما</a>
           <a href="{% url 'contact' %}">تماس با ما</a>
+
           {% if user.is_authenticated %}
             <a href="{% url 'profile' %}">پروفایل من</a>
           {% else %}
@@ -101,12 +244,18 @@
             <a href="{% url 'register' %}">ثبت‌نام</a>
           {% endif %}
         </nav>
+
       </div>
-      <div class="copyright">© {% now "Y" %} سامانه تبادل مهارت دانشجویان — پروژه درس برنامه‌نویسی تحت وب</div>
+
+      <div class="copyright">
+        © {% now "Y" %} {{ site_settings.site_name|default:'سامانه تبادل مهارت دانشجویان' }} — پروژه درس برنامه‌نویسی تحت وب
+      </div>
+
     </div>
   </footer>
 
   <script src="{% static 'skills/js/site.js' %}"></script>
   {% block extra_js %}{% endblock %}
+
 </body>
 </html>

@@ -4,17 +4,20 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    # مسیرهای اپلیکیشن سفارش و تعاملات
+    # سبد یادگیری، علاقه‌مندی‌ها و نظرات
     path('order/', include('order.urls')),
 
-    # مسیرهای اصلی مهارت‌ها
+    # صفحات اصلی و حساب کاربری
     path('', include('skills.urls')),
 ]
 
-urlpatterns += static(
-    settings.MEDIA_URL,
-    document_root=settings.MEDIA_ROOT
-)
+
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT,
+    )

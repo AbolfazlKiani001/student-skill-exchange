@@ -1,18 +1,51 @@
+
 {% extends 'skills/base.html' %}
 {% block title %}کاتالوگ مهارت‌ها{% endblock %}
 
 {% block content %}
+
 <section class="hero">
   {% include 'skills/_pattern.html' %}
-  <p class="eyebrow">{% if user.is_authenticated %}سلام {{ user.first_name|default:user.username }}، خوش آمدید{% else %}سامانه تبادل مهارت دانشجویان{% endif %}</p>
+
+  <p class="eyebrow">
+    {% if user.is_authenticated %}
+      سلام {{ user.first_name|default:user.username }}، خوش آمدید
+    {% else %}
+      سامانه تبادل مهارت دانشجویان
+    {% endif %}
+  </p>
+
   <h1>کاتالوگ مهارت‌ها</h1>
-  <p class="lead">مهارت‌های ثبت‌شده در سامانه را مرور کنید، مهارت‌های موردعلاقه‌تان را لایک کنید و برای دیدن جزئیات روی هر کدام بزنید.</p>
+
+  <p class="lead">
+    مهارت‌های ثبت‌شده در سامانه را مرور کنید، مهارت‌های موردعلاقه‌تان را لایک کنید و برای دیدن جزئیات روی هر کدام بزنید.
+  </p>
 
   <div class="stats">
-    <div class="stat">{% include 'skills/_icon.html' with name='grid' %}<div><b>{{ skills_count }}</b><br><span>مهارت ثبت‌شده</span></div></div>
-    <div class="stat">{% include 'skills/_icon.html' with name='tag' %}<div><b>{{ categories_count }}</b><br><span>دسته‌بندی</span></div></div>
+    <div class="stat">
+      {% include 'skills/_icon.html' with name='grid' %}
+      <div>
+        <b>{{ skills_count }}</b><br>
+        <span>مهارت ثبت‌شده</span>
+      </div>
+    </div>
+
+    <div class="stat">
+      {% include 'skills/_icon.html' with name='tag' %}
+      <div>
+        <b>{{ categories_count }}</b><br>
+        <span>دسته‌بندی</span>
+      </div>
+    </div>
+
     {% if user.is_authenticated %}
-      <div class="stat">{% include 'skills/_icon.html' with name='heart' %}<div><b>{{ my_likes_count }}</b><br><span>مهارت موردعلاقه شما</span></div></div>
+      <div class="stat">
+        {% include 'skills/_icon.html' with name='heart' %}
+        <div>
+          <b>{{ my_likes_count }}</b><br>
+          <span>مهارت موردعلاقه شما</span>
+        </div>
+      </div>
     {% endif %}
   </div>
 
@@ -24,32 +57,60 @@
   {% endif %}
 </section>
 
-<div class="section-head">
-  <h2>همه‌ی مهارت‌ها</h2>
-  <span class="muted" id="skill-results-count">{{ skills_count }} مورد</span>
-</div>
+<section class="catalog-section">
 
-<div class="live-search" data-search-url="{% url 'skill_search' %}">
-  <label class="live-search__label" for="skill-search-input">جستجوی زنده مهارت‌ها</label>
-  <div class="live-search__control">
-    <span class="live-search__icon" aria-hidden="true">⌕</span>
-    <input
-      id="skill-search-input"
-      class="live-search__input"
-      type="search"
-      name="q"
-      placeholder="نام مهارت، توضیحات یا دسته‌بندی را بنویسید..."
-      autocomplete="off"
-      aria-controls="skill-search-results"
-      aria-describedby="skill-search-help"
-    >
-    <button class="live-search__clear" type="button" aria-label="پاک کردن جستجو" hidden>×</button>
+  <div class="catalog-heading">
+    <div>
+      <h2>همه مهارت‌ها</h2>
+      <p class="muted">مهارت موردنظرت را پیدا کن و چیز تازه‌ای یاد بگیر.</p>
+    </div>
+
+    <span class="catalog-count" id="skill-results-count">
+      {{ skills_count }} مورد
+    </span>
   </div>
-  <p class="live-search__help" id="skill-search-help">با تایپ کردن، نتایج بدون بارگذاری مجدد صفحه نمایش داده می‌شوند.</p>
-  <p class="live-search__status" id="skill-search-status" role="status" aria-live="polite"></p>
-</div>
 
-<div id="skill-search-results" aria-live="polite">
-  {% include 'skills/_skill_search_results.html' with skills=skills %}
-</div>
+  <div class="live-search" data-search-url="{% url 'skill_search' %}">
+
+    <div class="live-search__control">
+      <span class="live-search__icon" aria-hidden="true">
+        {% include 'skills/_icon.html' with name='search' %}
+      </span>
+
+      <input
+        id="skill-search-input"
+        class="live-search__input"
+        type="search"
+        name="q"
+        placeholder="جستجوی مهارت؛ مثلاً پایتون یا طراحی گرافیک..."
+        autocomplete="off"
+        aria-label="جستجوی مهارت‌ها"
+        aria-controls="skill-search-results"
+      >
+
+      <button
+        class="live-search__clear"
+        type="button"
+        aria-label="پاک کردن جستجو"
+        hidden
+      >
+        ×
+      </button>
+    </div>
+
+    <p
+      class="live-search__status"
+      id="skill-search-status"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+  </div>
+
+  <div id="skill-search-results" aria-live="polite">
+    {% include 'skills/_skill_search_results.html' with skills=skills %}
+  </div>
+
+</section>
+
 {% endblock %}

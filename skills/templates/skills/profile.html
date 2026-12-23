@@ -1,3 +1,4 @@
+
 {% extends 'skills/base.html' %}
 {% block title %}پروفایل من{% endblock %}
 
@@ -5,65 +6,210 @@
 <div class="profile-grid">
 
   <aside class="card pad profile-card">
+
     <div class="avatar-ring">
       {% if profile.image %}
-        <img id="profile-avatar" class="avatar avatar--xl" src="{{ profile.image.url }}" alt="عکس پروفایل">
+        <img
+          id="profile-avatar"
+          class="avatar avatar--xl"
+          src="{{ profile.image.url }}"
+          alt="عکس پروفایل"
+        >
       {% else %}
-        <span id="profile-avatar" class="avatar avatar--xl">{{ user.username|slice:":1"|upper }}</span>
+        <span id="profile-avatar" class="avatar avatar--xl">
+          {{ user.username|slice:":1"|upper }}
+        </span>
       {% endif %}
     </div>
 
     <h1>{{ user.get_full_name|default:user.username }}</h1>
-    <p class="handle"><span dir="ltr">@{{ user.username }}</span></p>
+    <p class="handle">
+      <span dir="ltr">@{{ user.username }}</span>
+    </p>
 
     <ul class="info-list">
       {% if user.email %}
-        <li>{% include 'skills/_icon.html' with name='mail' %}<div><small>ایمیل</small><span>{{ user.email }}</span></div></li>
+        <li>
+          {% include 'skills/_icon.html' with name='mail' %}
+          <div>
+            <small>ایمیل</small>
+            <span>{{ user.email }}</span>
+          </div>
+        </li>
       {% endif %}
+
       {% if student %}
-        <li>{% include 'skills/_icon.html' with name='id' %}<div><small>شماره دانشجویی</small><span>{{ student.student_id }}</span></div></li>
-        <li>{% include 'skills/_icon.html' with name='cap' %}<div><small>رشته تحصیلی</small><span>{{ major_label }}</span></div></li>
+        <li>
+          {% include 'skills/_icon.html' with name='id' %}
+          <div>
+            <small>شماره دانشجویی</small>
+            <span>{{ student.student_id }}</span>
+          </div>
+        </li>
+
+        <li>
+          {% include 'skills/_icon.html' with name='cap' %}
+          <div>
+            <small>رشته تحصیلی</small>
+            <span>{{ major_label }}</span>
+          </div>
+        </li>
       {% endif %}
-      <li>{% include 'skills/_icon.html' with name='calendar' %}<div><small>تاریخ عضویت</small><span>{{ user.date_joined|date:"Y/m/d" }}</span></div></li>
+
+      <li>
+        {% include 'skills/_icon.html' with name='calendar' %}
+        <div>
+          <small>تاریخ عضویت</small>
+          <span>{{ user.date_joined|date:"Y/m/d" }}</span>
+        </div>
+      </li>
     </ul>
 
-    <form class="upload" method="post" enctype="multipart/form-data" data-file-preview>
+    <form
+      class="upload"
+      method="post"
+      action="{% url 'profile' %}"
+      enctype="multipart/form-data"
+      data-file-preview
+    >
       {% csrf_token %}
+      <input type="hidden" name="action" value="upload_image">
+
       {% for error in form.image.errors %}
-        <div class="alert alert--error" style="text-align:start">{% include 'skills/_icon.html' with name='alert' %}<span class="alert-text">{{ error }}</span></div>
+        <div class="alert alert--error">
+          {% include 'skills/_icon.html' with name='alert' %}
+          <span class="alert-text">{{ error }}</span>
+        </div>
       {% endfor %}
+
       <label class="file-pick">
         {% include 'skills/_icon.html' with name='upload' %}
         انتخاب عکس جدید
         {{ form.image }}
       </label>
+
       <div class="file-name"></div>
-      <button type="submit" class="btn btn--filled" data-file-submit disabled>ذخیره عکس پروفایل</button>
-      <p class="hint">فرمت JPG یا PNG، حداکثر ۲ مگابایت</p>
+
+      <button
+        type="submit"
+        class="btn btn--filled"
+        data-file-submit
+        disabled
+      >
+        ذخیره عکس پروفایل
+      </button>
+
+      <p class="hint">
+        فرمت JPG یا PNG، حداکثر ۲ مگابایت
+      </p>
     </form>
+
   </aside>
 
   <section>
-    <div class="section-head" style="margin-top:0">
+
+    <div class="card pad profile-settings-card">
+
+      <div class="section-head" style="margin-top:0">
+        <h2>تنظیمات شخصی</h2>
+      </div>
+
+      <p class="muted profile-settings-description">
+        ظاهر سامانه را مطابق سلیقه خود تنظیم کنید.
+      </p>
+
+      <form
+        method="post"
+        action="{% url 'profile' %}"
+        class="profile-settings-form"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_preferences">
+
+        <div class="field profile-setting-field">
+          <label for="{{ preferences_form.theme.id_for_label }}">
+            پوسته سایت
+          </label>
+          {{ preferences_form.theme }}
+
+          {% for error in preferences_form.theme.errors %}
+            <p class="alert alert--error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="field profile-setting-field">
+          <label for="{{ preferences_form.font_family.id_for_label }}">
+            نوع فونت
+          </label>
+          {{ preferences_form.font_family }}
+
+          {% for error in preferences_form.font_family.errors %}
+            <p class="alert alert--error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div class="field profile-setting-field">
+          <label for="{{ preferences_form.font_size.id_for_label }}">
+            اندازه نوشته‌ها
+          </label>
+          {{ preferences_form.font_size }}
+
+          {% for error in preferences_form.font_size.errors %}
+            <p class="alert alert--error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        {% if preferences_form.primary_color %}
+          <div class="field profile-setting-field">
+            <label for="{{ preferences_form.primary_color.id_for_label }}">
+              رنگ اصلی سایت
+            </label>
+            {{ preferences_form.primary_color }}
+
+            {% for error in preferences_form.primary_color.errors %}
+              <p class="alert alert--error">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn--filled">
+          ذخیره تنظیمات
+        </button>
+
+      </form>
+    </div>
+
+    <div class="section-head" style="margin-top:30px">
       <h2>مهارت‌های موردعلاقه من</h2>
-      <span class="muted">{{ liked_skills|length }} مورد</span>
+      <span class="muted">
+        {{ liked_skills|length }} مورد
+      </span>
     </div>
 
     {% if liked_skills %}
-      <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr))">
+      <div class="grid profile-skills-grid">
         {% for skill in liked_skills %}
           {% include 'skills/_skill_card.html' %}
         {% endfor %}
       </div>
     {% else %}
       <div class="card empty">
-        <div class="empty-icon">{% include 'skills/_icon.html' with name='heart' %}</div>
+        <div class="empty-icon">
+          {% include 'skills/_icon.html' with name='heart' %}
+        </div>
+
         <h3>هنوز مهارتی را نپسندیده‌اید</h3>
-        <p class="muted">در کاتالوگ، روی قلب هر مهارت بزنید تا اینجا ذخیره شود.</p>
-        <a class="btn btn--filled" href="{% url 'skill_list' %}">رفتن به کاتالوگ</a>
+
+        <p class="muted">
+          در کاتالوگ، روی قلب هر مهارت بزنید تا اینجا ذخیره شود.
+        </p>
+
+        <a class="btn btn--filled" href="{% url 'skill_list' %}">
+          رفتن به کاتالوگ
+        </a>
       </div>
     {% endif %}
-  </section>
 
+  </section>
 </div>
 {% endblock %}
